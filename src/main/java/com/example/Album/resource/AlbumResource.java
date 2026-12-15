@@ -1,47 +1,59 @@
 package com.example.Album.resource;
 
-
 import com.example.Album.model.Album;
 import com.example.Album.service.AlbumService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api")
 public class AlbumResource {
 
-    @Autowired
-    private AlbumService aserv;
+    private final AlbumService albums;
 
+    public AlbumResource(AlbumService albums) {
+        this.albums = albums;
+    }
+
+    /** A fixed example album, handy for checking the service is up. */
     @GetMapping("/album")
-    public Album getAlbum(){
-        return aserv.getAlbum();
+    public Album getSampleAlbum() {
+        return albums.getSampleAlbum();
     }
 
     @GetMapping("/allAlbums")
-    public List<Album> getAllAlbums(){
-        return aserv.getAllAlbums();
+    public List<Album> getAllAlbums() {
+        return albums.getAllAlbums();
     }
 
     @PostMapping("/album")
-    public Album createAlbum(@RequestBody Album album){
-        return aserv.createAlbum(album);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Album createAlbum(@Valid @RequestBody Album album) {
+        return albums.createAlbum(album);
     }
 
     @GetMapping("/album/{albumId}")
-    public Album getAlbumById(@PathVariable("albumId") int albumId){
-        return aserv.getAlbumById(albumId);
+    public Album getAlbumById(@PathVariable int albumId) {
+        return albums.getAlbumById(albumId);
     }
 
     @PutMapping("/album/{albumId}")
-    public Album updateAlbumById(@PathVariable("albumId") int albumId, @RequestBody Album album){
-        return aserv.updateAlbumById(albumId, album);
+    public Album updateAlbumById(@PathVariable int albumId, @Valid @RequestBody Album album) {
+        return albums.updateAlbumById(albumId, album);
     }
 
-    @DeleteMapping("/album")//delete album
-    public Album deleteAlbum(@RequestParam(name = "albumId") int albumId){
-        return aserv.deleteAlbum(albumId);
+    @DeleteMapping("/album")
+    public Album deleteAlbum(@RequestParam int albumId) {
+        return albums.deleteAlbum(albumId);
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ProblemDetail notFound(NoSuchElementException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 }

@@ -2,38 +2,45 @@ package com.example.Album.service;
 
 import com.example.Album.model.Album;
 import com.example.Album.repository.AlbumRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class AlbumService {
 
-    @Autowired
-    private AlbumRepository arepo;
+    private final AlbumRepository albums;
 
-    public Album getAlbum(){
-        return arepo.getAlbum();
+    public AlbumService(AlbumRepository albums) {
+        this.albums = albums;
     }
 
-    public Album createAlbum(Album album){
-        return arepo.createAlbum(album);
+    public Album getSampleAlbum() {
+        return albums.sampleAlbum();
     }
 
-    public List<Album> getAllAlbums(){
-        return arepo.getAllAlbums();
+    public Album createAlbum(Album album) {
+        return albums.create(album);
     }
 
-    public Album getAlbumById(int albumId){
-        return arepo.getAlbumById(albumId);
+    public List<Album> getAllAlbums() {
+        return albums.findAll();
     }
 
-    public Album updateAlbumById(int albumId, Album album){
-        return arepo.updateAlbumById(albumId, album);
+    public Album getAlbumById(int albumId) {
+        return albums.findById(albumId).orElseThrow(() -> notFound(albumId));
     }
 
-    public Album deleteAlbum(int albumId){
-        return arepo.deleteAlbum(albumId);
+    public Album updateAlbumById(int albumId, Album album) {
+        return albums.update(albumId, album).orElseThrow(() -> notFound(albumId));
+    }
+
+    public Album deleteAlbum(int albumId) {
+        return albums.delete(albumId).orElseThrow(() -> notFound(albumId));
+    }
+
+    private static NoSuchElementException notFound(int albumId) {
+        return new NoSuchElementException("Album " + albumId + " not found");
     }
 }
